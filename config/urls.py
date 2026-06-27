@@ -7,6 +7,7 @@ from apps.core.views import (
     POISIntakeGateView,
     SupportGroupRoomView,
     TalkDashboardView,
+    TogglePersonaMaskView,
 )
 
 urlpatterns = [
@@ -16,5 +17,6 @@ urlpatterns = [
     path("pois/", POISDirectoryView.as_view(), name="pois-directory"),
     path("pois/gate/<int:pk>/", POISIntakeGateView.as_view(), name="pois-gate"),
     path("pois/connect/<int:pk>/", POISConnectView.as_view(), name="pois-connect"),
+    path("identity/toggle-mask/", TogglePersonaMaskView.as_view(), name="toggle-mask"),
     path("", TalkDashboardView.as_view(), name="dashboard"),
 ]

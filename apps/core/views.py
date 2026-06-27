@@ -1,9 +1,16 @@
+import hashlib
+
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.http import HttpResponseRedirect
 from django.shortcuts import redirect
-from django.views.generic import DetailView, ListView, TemplateView
+from django.views.generic import DetailView, ListView, TemplateView, View
 
 from apps.core.models import ProfessionalProvider, SupportGroup
-from apps.core.utils import generate_jitsi_room_url, generate_pois_jitsi_room_url
+from apps.core.utils import (
+    derive_xmpp_jid,
+    generate_jitsi_room_url,
+    generate_pois_jitsi_room_url,
+)
 
 
 class TalkDashboardView(TemplateView):
@@ -37,6 +44,12 @@ class SupportGroupRoomView(DetailView):
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         ctx["jitsi_room_url"] = generate_jitsi_room_url(self.object)
+        if self.request.user.is_authenticated:
+            masked = self.request.session.get("use_support_persona", False)
+            ctx["xmpp_jid"] = derive_xmpp_jid(self.request.user.sub, masked=masked)
+            ctx["xmpp_password"] = hashlib.sha256(
+                f"{self.request.user.sub}:{self.object.slug}".encode()
+            ).hexdigest()[:16]
         return ctx
 
 
@@ -77,3 +90,10 @@ class POISConnectView(LoginRequiredMixin, DetailView):
             self.object.pk,
         )
         return ctx
+
+
+class TogglePersonaMaskView(LoginRequiredMixin, View):
+    def post(self, request):
+        current = request.session.get("use_support_persona", False)
+        request.session["use_support_persona"] = not current
+        return HttpResponseRedirect(request.META.get("HTTP_REFERER", "/"))

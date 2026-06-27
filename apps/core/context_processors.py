@@ -1,2 +1,12 @@
+from apps.core.utils import get_display_identity
+
+
 def geographic_context(request):
-    return {"geographic_scope": getattr(request, "geographic_scope", None)}
+    ctx = {"geographic_scope": getattr(request, "geographic_scope", None)}
+    if request.user.is_authenticated:
+        ctx["use_support_persona"] = request.session.get("use_support_persona", False)
+        ctx["display_identity"] = get_display_identity(request)
+    else:
+        ctx["use_support_persona"] = False
+        ctx["display_identity"] = None
+    return ctx

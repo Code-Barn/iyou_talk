@@ -73,6 +73,17 @@
       transition: background 0.15s, color 0.15s;
     }
     .btn:hover { background: #F0B90B; color: #0B0F19; text-decoration: none; }
+    .btn-danger { border-color: #EF4444; color: #EF4444; }
+    .btn-danger:hover { background: #EF4444; color: #0B0F19; }
+    .persona-badge {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.25rem 0.6rem; font-size: 0.7rem; font-weight: 600;
+      border-radius: 4px; letter-spacing: 0.05em; cursor: pointer;
+      border: 1px solid; transition: background 0.15s;
+    }
+    .persona-badge:hover { filter: brightness(1.3); }
+    .persona-masked { background: #0A2A1A; color: #5EEAD4; border-color: #2DD4BF; }
+    .persona-root { background: #2A1A0A; color: #FBBF24; border-color: #F59E0B; }
   </style>
   {% block extra_head %}{% endblock %}
 </head>
@@ -90,10 +101,24 @@
       <a href="{% url 'dashboard' %}">Dashboard</a>
       <a href="{% url 'pois-directory' %}">Professional Network</a>
       <a href="/admin/">Admin</a>
+      {% if user.is_authenticated %}
+      <form method="post" action="{% url 'toggle-mask' %}" style="display:inline">
+        {% csrf_token %}
+        <button type="submit" class="persona-badge {% if use_support_persona %}persona-masked{% else %}persona-root{% endif %}">
+          <span style="display:inline-block;width:6px;height:6px;border-radius:50%;{% if use_support_persona %}background:#5EEAD4{% else %}background:#FBBF24{% endif %};"></span>
+          {% if use_support_persona %}
+            SUPPORT PERSONA ENFORCED (MASKED PROFILE)
+          {% else %}
+            ROOT IDENTITY ACTIVE (PEER GROUPS REVEALED)
+          {% endif %}
+        </button>
+      </form>
+      {% endif %}
     </div>
   </nav>
   <main class="container">
     {% block content %}{% endblock %}
   </main>
+  {% block extra_body %}{% endblock %}
 </body>
 </html>
