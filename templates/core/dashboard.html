@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — iyou_talk{% endblock %}
+{% block content %}
+  <h1>Support Circles</h1>
+  <hr>
+
+  <h2>Local Groups &middot; COGS</h2>
+  {% if geographic_scope %}
+    <p style="color: #8892B0; margin-bottom: 1rem;">
+      Routed for <strong style="color:#F0F0F0;">{{ geographic_scope }}</strong>
+    </p>
+  {% else %}
+    <p style="color: #8892B0; margin-bottom: 1rem;">Global scope — no regional routing active.</p>
+  {% endif %}
+
+  {% for group in local_groups %}
+    <div class="card">
+      <h3>{{ group.name }}</h3>
+      <p style="color: #8892B0; font-size: 0.85rem;">{{ group.topic_tag }}</p>
+      <a class="btn" href="{% url 'room-detail' group.slug %}" style="margin-top:0.75rem;">Enter Room</a>
+    </div>
+  {% empty %}
+    <div class="card" style="color: #8892B0;">No local groups found for this scope.</div>
+  {% endfor %}
+
+  <hr>
+
+  <h2>Global Groups &middot; POGS</h2>
+  {% for group in global_groups %}
+    <div class="card">
+      <h3>{{ group.name }}</h3>
+      <p style="color: #8892B0; font-size: 0.85rem;">{{ group.topic_tag }}</p>
+      <a class="btn" href="{% url 'room-detail' group.slug %}" style="margin-top:0.75rem;">Enter Room</a>
+    </div>
+  {% empty %}
+    <div class="card" style="color: #8892B0;">No global groups available yet.</div>
+  {% endfor %}
+{% endblock %}

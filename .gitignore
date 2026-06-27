@@ -8,6 +8,7 @@ venv/
 env/
 
 # Django
+.env
 db.sqlite3
 staticfiles/
 media/

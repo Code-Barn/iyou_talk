@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Consultation — {{ provider.user.get_full_name|default:provider.user.username }}{% endblock %}
+{% block content %}
+  <h1>Confidential Consultation</h1>
+  <p style="color: #8892B0; margin-bottom: 1.5rem; font-size: 0.9rem;">
+    Connected with <strong style="color:#F0F0F0;">{{ provider.user.get_full_name|default:provider.user.username }}</strong>
+    <span class="badge badge-pois" style="margin-left:0.5rem;">POIS</span>
+  </p>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+    <div class="card">
+      <h2>Session Details</h2>
+      <table style="width:100%; font-size:0.85rem; border-collapse: collapse;">
+        <tr>
+          <td style="padding:0.4rem 0; color:#8892B0;">Provider</td>
+          <td style="padding:0.4rem 0;">{{ provider.user.get_full_name|default:provider.user.username }}</td>
+        </tr>
+        <tr>
+          <td style="padding:0.4rem 0; color:#8892B0;">License</td>
+          <td style="padding:0.4rem 0;">{{ provider.license_number }}</td>
+        </tr>
+        <tr>
+          <td style="padding:0.4rem 0; color:#8892B0;">Jurisdiction</td>
+          <td style="padding:0.4rem 0;">{{ provider.jurisdiction }}</td>
+        </tr>
+        <tr>
+          <td style="padding:0.4rem 0; color:#8892B0;">Type</td>
+          <td style="padding:0.4rem 0;">1-on-1 encrypted video</td>
+        </tr>
+      </table>
+      <p style="color: #8892B0; font-size:0.75rem; margin-top:1rem;">
+        This room is uniquely salted to your identity and this provider.
+        Do not share the room link.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Video Session</h2>
+      <a class="btn" href="{{ jitsi_room_url }}" target="_blank" rel="noopener noreferrer">
+        Open Video Session
+      </a>
+      <iframe
+        src="{{ jitsi_room_url }}"
+        style="width:100%; height:320px; border:1px solid #2A324A; border-radius:4px; margin-top:1rem; background:#0B0F19;"
+        allow="camera; microphone; display-capture"
+        title="Jitsi Meet"
+      ></iframe>
+    </div>
+  </div>
+
+  <hr>
+  <a href="{% url 'pois-directory' %}" style="color: #8892B0; font-size:0.85rem;">&larr; Back to Professional Network</a>
+{% endblock %}

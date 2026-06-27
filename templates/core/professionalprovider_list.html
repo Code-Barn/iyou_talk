@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Professional Network — iyou_talk{% endblock %}
+{% block content %}
+  <h1>Professional Network</h1>
+  <p style="color: #8892B0; margin-bottom: 1.5rem; font-size: 0.9rem;">
+    Verified licensed professionals available for confidential one-on-one consultation.
+    <span class="badge badge-pois" style="margin-left:0.5rem;">POIS</span>
+  </p>
+
+  {% for provider in providers %}
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+        <div>
+          <h3>{{ provider.user.get_full_name|default:provider.user.username }}</h3>
+          <p style="color: #8892B0; font-size: 0.85rem; margin-top: 0.25rem;">
+            License: <strong style="color: #F0F0F0;">{{ provider.license_number }}</strong>
+            &middot; Jurisdiction: <strong style="color: #F0F0F0;">{{ provider.jurisdiction }}</strong>
+          </p>
+        </div>
+        <span class="badge badge-pois">VERIFIED</span>
+      </div>
+      <a class="btn" href="{% url 'pois-gate' provider.pk %}" style="margin-top: 1rem;">
+        Schedule Consultation
+      </a>
+    </div>
+  {% empty %}
+    <div class="card" style="color: #8892B0;">
+      No verified professionals are currently listed in the directory.
+    </div>
+  {% endfor %}
+
+  <hr>
+  <a href="{% url 'dashboard' %}" style="color: #8892B0; font-size:0.85rem;">&larr; Back to Dashboard</a>
+{% endblock %}

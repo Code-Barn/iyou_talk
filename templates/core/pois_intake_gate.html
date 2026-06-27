@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Legal Notice — {{ provider.user.get_full_name|default:provider.user.username }}{% endblock %}
+{% block content %}
+  <div class="card" style="border-color: #F0B90B; background: #1A150B;">
+    <h1 style="color: #F0B90B;">&#9888; Mandatory Reporter Notice</h1>
+    <hr style="border-color:#3A2A1A;">
+    <p style="margin-bottom: 1rem;">
+      <strong>{{ provider.user.get_full_name|default:provider.user.username }}</strong> is a licensed
+      professional practicing under the jurisdiction of <strong>{{ provider.jurisdiction }}</strong>.
+    </p>
+    <p style="color: #FBBF24; margin-bottom: 1rem; font-size: 0.9rem;">
+      By law, this professional is a <strong>mandatory reporter</strong>. They are legally obligated to
+      report any information disclosed during our conversation that suggests:
+    </p>
+    <ul style="color: #F0F0F0; font-size: 0.9rem; margin-bottom: 1.5rem; padding-left: 1.5rem;">
+      <li>Imminent harm to yourself or others;</li>
+      <li>Suspected abuse or neglect of a minor, elder, or dependent adult;</li>
+      <li>Threats of violence or self-harm that meet statutory reporting thresholds.</li>
+    </ul>
+    <p style="color: #8892B0; font-size: 0.85rem; margin-bottom: 1.5rem;">
+      This is <strong>not</strong> a peer-support space. It is a professional clinical encounter
+      governed by the ethical and legal standards of {{ provider.jurisdiction }}.
+      If you are not ready to proceed under these terms, please return to the Dashboard.
+    </p>
+    <form method="post">
+      {% csrf_token %}
+      <button class="btn" type="submit">I Understand &amp; Proceed</button>
+      <a href="{% url 'dashboard' %}" style="color: #8892B0; font-size:0.85rem; margin-left:1rem;">
+        Cancel
+      </a>
+    </form>
+  </div>
+{% endblock %}

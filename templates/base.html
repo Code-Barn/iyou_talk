@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}iyou_talk{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0B0F19;
+      color: #F0F0F0;
+      font-family: "SF Mono", "Cascadia Code", "Fira Code", "Consolas", monospace;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    a { color: #F0B90B; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .nav {
+      display: flex; align-items: center; gap: 1.5rem;
+      padding: 0.75rem 1.5rem;
+      background: #151B2B;
+      border-bottom: 1px solid #2A324A;
+    }
+    .nav-brand { font-weight: 700; font-size: 1.1rem; color: #F0B90B; letter-spacing: 0.05em; }
+    .nav-links { display: flex; gap: 1rem; margin-left: auto; }
+    .nav-links a { color: #8892B0; font-size: 0.9rem; }
+    .nav-links a:hover { color: #F0F0F0; }
+    .scope-badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      font-size: 0.75rem;
+      border: 1px solid #F0B90B;
+      color: #F0B90B;
+      border-radius: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem; }
+    .card {
+      background: #151B2B;
+      border: 1px solid #2A324A;
+      border-radius: 6px;
+      padding: 1.5rem;
+    }
+    .card + .card { margin-top: 1rem; }
+    h1, h2, h3 { font-weight: 600; letter-spacing: 0.02em; }
+    h1 { font-size: 1.75rem; }
+    h2 { font-size: 1.35rem; color: #F0B90B; margin-bottom: 0.75rem; }
+    hr { border: none; border-top: 1px solid #2A324A; margin: 1.5rem 0; }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      border-radius: 3px;
+      letter-spacing: 0.05em;
+    }
+    .badge-cogs { background: #1A3A3A; color: #5EEAD4; border: 1px solid #2DD4BF; }
+    .badge-pogs { background: #3A1A3A; color: #D8B4FE; border: 1px solid #A855F7; }
+    .badge-pois { background: #3A2A1A; color: #FBBF24; border: 1px solid #F59E0B; }
+    .btn {
+      display: inline-block;
+      padding: 0.5rem 1.25rem;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid #F0B90B;
+      background: transparent;
+      color: #F0B90B;
+      border-radius: 4px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .btn:hover { background: #F0B90B; color: #0B0F19; text-decoration: none; }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  {% include "includes/_ecosystem_bar.html" %}
+  <nav class="nav">
+    <span class="nav-brand">iyou_talk</span>
+    {% if geographic_scope %}
+      <span class="scope-badge">{{ geographic_scope }}</span>
+    {% else %}
+      <span class="scope-badge">global</span>
+    {% endif %}
+    <div class="nav-links">
+      <a href="{% url 'dashboard' %}">Dashboard</a>
+      <a href="{% url 'pois-directory' %}">Professional Network</a>
+      <a href="/admin/">Admin</a>
+    </div>
+  </nav>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

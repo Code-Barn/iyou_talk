@@ -18,6 +18,8 @@ env = environ.Env(
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+env.read_env(BASE_DIR / ".env")
+
 SECRET_KEY = env("SECRET_KEY")
 DEBUG = env("DEBUG")
 ALLOWED_HOSTS = env("ALLOWED_HOSTS")
@@ -43,7 +45,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
-    "apps.core.middleware.OIDCSubMiddleware",
+    "apps.core.middleware.GeographicRoutingMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -51,13 +53,14 @@ ROOT_URLCONF = "config.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "apps.core.context_processors.geographic_context",
             ],
         },
     },
@@ -105,6 +108,7 @@ STORAGES = {
     },
 }
 
+TALK_BASE_DOMAIN = env("TALK_BASE_DOMAIN", default="talk.iyou.me")
 JITSI_DOMAIN = env("JITSI_DOMAIN", default="https://meet.iyou.me/")
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

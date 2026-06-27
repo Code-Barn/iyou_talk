@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ group.name }} — iyou_talk{% endblock %}
+{% block content %}
+  <h1>{{ group.name }}</h1>
+  <p style="color: #8892B0; margin-bottom: 1.5rem; font-size: 0.9rem;">
+    {% if group.classification == "COGS" %}
+      <span class="badge badge-cogs">COGS</span>
+    {% else %}
+      <span class="badge badge-pogs">POGS</span>
+    {% endif %}
+    &nbsp;
+    {{ group.topic_tag }}
+    {% if group.geographic_scope %}
+      &middot; <span class="scope-badge" style="font-size:0.7rem;">{{ group.geographic_scope }}</span>
+    {% endif %}
+  </p>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+    <div class="card">
+      <h2>Chat &amp; Connect</h2>
+      <p style="color: #8892B0; font-size: 0.85rem; margin-bottom: 1rem;">
+        Configure your XMPP client with the parameters below to join the text channel.
+      </p>
+      <table style="width:100%; font-size:0.85rem; border-collapse: collapse;">
+        <tr>
+          <td style="padding:0.4rem 0; color:#8892B0;">Room JID</td>
+          <td style="padding:0.4rem 0; font-family:inherit;">
+            <code style="background:#0B0F19; padding:0.15rem 0.4rem; border:1px solid #2A324A; border-radius:3px;">{{ group.xmpp_room_jid }}</code>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:0.4rem 0; color:#8892B0;">Server</td>
+          <td style="padding:0.4rem 0; font-family:inherit;">
+            <code style="background:#0B0F19; padding:0.15rem 0.4rem; border:1px solid #2A324A; border-radius:3px;">conference.iyou.me</code>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:0.4rem 0; color:#8892B0;">Protocol</td>
+          <td style="padding:0.4rem 0;">XMPP / MUC</td>
+        </tr>
+      </table>
+      {% if not group.xmpp_room_jid %}
+        <p style="color: #F0B90B; font-size:0.8rem; margin-top:0.75rem;">
+          ⚠ No XMPP room configured for this group.
+        </p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h2>Video Circle</h2>
+      <p style="color: #8892B0; font-size: 0.85rem; margin-bottom: 1rem;">
+        Launch the secure, ephemeral conference room.
+      </p>
+      <a class="btn" href="{{ jitsi_room_url }}" target="_blank" rel="noopener noreferrer">
+        Join Video Circle
+      </a>
+      <iframe
+        src="{{ jitsi_room_url }}"
+        style="width:100%; height:320px; border:1px solid #2A324A; border-radius:4px; margin-top:1rem; background:#0B0F19;"
+        allow="camera; microphone; display-capture"
+        title="Jitsi Meet"
+      ></iframe>
+    </div>
+  </div>
+
+  <hr>
+  <a href="/" style="color: #8892B0; font-size:0.85rem;">&larr; Back to Dashboard</a>
+{% endblock %}
