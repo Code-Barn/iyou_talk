@@ -1,7 +1,30 @@
 [project]
 name = "iyou-talk"
 version = "0.1.0"
-description = "Add your description here"
+description = "Mental health and community peer-support platform"
 readme = "README.md"
-requires-python = ">=3.12"
-dependencies = []
+requires-python = ">=3.13"
+dependencies = [
+    "django>=6.0,<6.1",
+    "django-environ>=0.11",
+    "mozilla-django-oidc>=4.0",
+    "gunicorn>=23.0",
+    "whitenoise>=6.7",
+]
+
+[project.optional-dependencies]
+dev = [
+    "django-extensions>=4.0",
+    "ipython>=8.0",
+]
+
+[tool.django]
+settings = "config.settings"
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["config*", "apps*", "manage.py"]
