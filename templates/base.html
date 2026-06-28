@@ -101,6 +101,11 @@
       <a href="{% url 'dashboard' %}">Dashboard</a>
       <a href="{% url 'pois-directory' %}">Professional Network</a>
       <a href="/admin/">Admin</a>
+      {% if not user.is_authenticated and debug %}
+        <a href="{% url 'mock-login' %}" class="btn" style="font-size:0.7rem; padding:0.25rem 0.6rem; border-color:#5EEAD4; color:#5EEAD4; background:#0A2A1A;">
+          [DEV MODE: Execute Local Sandbox Auth]
+        </a>
+      {% endif %}
       {% if user.is_authenticated %}
       <form method="post" action="{% url 'toggle-mask' %}" style="display:inline">
         {% csrf_token %}

@@ -1,5 +1,7 @@
 import hashlib
 
+from django.conf import settings
+from django.contrib.auth import login as auth_login
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import HttpResponseRedirect
 from django.shortcuts import redirect
@@ -97,3 +99,38 @@ class TogglePersonaMaskView(LoginRequiredMixin, View):
         current = request.session.get("use_support_persona", False)
         request.session["use_support_persona"] = not current
         return HttpResponseRedirect(request.META.get("HTTP_REFERER", "/"))
+
+
+class MockDevelopmentLoginView(View):
+    MOCK_SUB = "did:key:z6MkuTestingPeerLocalNode"
+    MOCK_USERNAME = "dev-test-peer"
+
+    def dispatch(self, request, *args, **kwargs):
+        if not settings.DEBUG:
+            from django.http import Http404
+            raise Http404
+        return super().dispatch(request, *args, **kwargs)
+
+    def get(self, request):
+        return self._login(request)
+
+    def post(self, request):
+        return self._login(request)
+
+    def _login(self, request):
+        user, _ = self._get_or_create_mock_user()
+        auth_login(request, user, backend="apps.core.auth_backends.IYouOIDCBackend")
+        return redirect("dashboard")
+
+    def _get_or_create_mock_user(self):
+        from apps.core.models import User
+        user, created = User.objects.get_or_create(
+            sub=self.MOCK_SUB,
+            defaults={
+                "username": self.MOCK_USERNAME,
+            },
+        )
+        if created:
+            user.set_unusable_password()
+            user.save(update_fields=["password"])
+        return user, created

@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
 
@@ -20,3 +21,9 @@ urlpatterns = [
     path("identity/toggle-mask/", TogglePersonaMaskView.as_view(), name="toggle-mask"),
     path("", TalkDashboardView.as_view(), name="dashboard"),
 ]
+
+if settings.DEBUG:
+    from apps.core.views import MockDevelopmentLoginView
+    urlpatterns += [
+        path("auth/mock-local-login/", MockDevelopmentLoginView.as_view(), name="mock-login"),
+    ]
