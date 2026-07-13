@@ -12,6 +12,7 @@ env = environ.Env(
     OIDC_OP_TOKEN_ENDPOINT=(str, ""),
     OIDC_OP_USER_ENDPOINT=(str, ""),
     OIDC_RP_SIGN_ALGO=(str, "RS256"),
+    OIDC_OP_JWKS_ENDPOINT=(str, ""),
     SECRET_KEY=(str, "django-insecure-change-me-in-production"),
 )
 
@@ -45,6 +46,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "apps.core.middleware.GeographicRoutingMiddleware",
+    "apps.core.auth_pkce.PKCEVerifierCleanupMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -83,6 +85,9 @@ OIDC_OP_AUTHORIZATION_ENDPOINT = env("OIDC_OP_AUTHORIZATION_ENDPOINT")
 OIDC_OP_TOKEN_ENDPOINT = env("OIDC_OP_TOKEN_ENDPOINT")
 OIDC_OP_USER_ENDPOINT = env("OIDC_OP_USER_ENDPOINT")
 OIDC_RP_SIGN_ALGO = env("OIDC_RP_SIGN_ALGO")
+OIDC_OP_JWKS_ENDPOINT = env("OIDC_OP_JWKS_ENDPOINT")
+OIDC_RP_CALLBACK_URL = env("OIDC_RP_CALLBACK_URL", default="http://127.0.0.1:8008/oidc/callback/")
+OIDC_RP_SCOPES = "openid profile email"
 OIDC_STORE_ACCESS_TOKEN = True
 OIDC_STORE_ID_TOKEN = True
 OIDC_CREATE_USER = True

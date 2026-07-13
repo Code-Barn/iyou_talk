@@ -35,4 +35,107 @@
   {% empty %}
     <div class="card" style="color: #8892B0;">No global groups available yet.</div>
   {% endfor %}
+
+  <hr>
+
+  <div class="card">
+    <h2>❯ LOCAL SANCTUARY ENCLAVE (SECURE VAULT)</h2>
+    <div id="vault-panel" style="margin-top: 0.75rem;">
+      <div id="vault-status" style="color: #5EEAD4; font-size: 0.8rem;">
+        <span id="vault-scan-indicator">⟳</span>
+        Connecting to Local Enclave State Pipeline...
+      </div>
+      <div id="vault-pins" style="display: none;"></div>
+      <div id="vault-offline" style="display: none; color: #FBBF24; font-size: 0.85rem;">
+        !! ENCLAVE OFFLINE: Local bookmarks and private logs are securely sealed
+        on-disk and unavailable until iyou_home is initialized.
+      </div>
+    </div>
+  </div>
+{% endblock %}
+{% block extra_body %}
+<script>
+(function() {
+  var BRIDGE_URL = 'ws://127.0.0.1:9001';
+  var STATUS_EL = document.getElementById('vault-status');
+  var SCAN_EL = document.getElementById('vault-scan-indicator');
+  var PINS_EL = document.getElementById('vault-pins');
+  var OFFLINE_EL = document.getElementById('vault-offline');
+  if (!STATUS_EL || !PINS_EL || !OFFLINE_EL) return;
+
+  var offlineTimer = setTimeout(function() {
+    if (PINS_EL.style.display !== 'block') {
+      STATUS_EL.style.display = 'none';
+      OFFLINE_EL.style.display = 'block';
+    }
+  }, 3000);
+
+  function renderPins(groups) {
+    clearTimeout(offlineTimer);
+    STATUS_EL.style.display = 'none';
+    OFFLINE_EL.style.display = 'none';
+    if (!groups || groups.length === 0) {
+      STATUS_EL.style.display = 'block';
+      STATUS_EL.innerHTML = '<span style="color:#8892B0;">No pinned spaces yet. Open a room and pin it to your vault.</span>';
+      return;
+    }
+    PINS_EL.style.display = 'flex';
+    PINS_EL.style.flexDirection = 'column';
+    PINS_EL.style.gap = '0.75rem';
+    PINS_EL.innerHTML = '';
+    groups.forEach(function(g) {
+      var card = document.createElement('div');
+      card.style.cssText = 'background:#0B0F19;border:1px solid #2A324A;border-radius:4px;padding:0.75rem 1rem;display:flex;align-items:center;justify-content:space-between;';
+      var info = document.createElement('div');
+      info.innerHTML = '<div style="color:#F0F0F0;font-weight:600;font-size:0.85rem;">' + escapeHtml(g.name || g.slug) + '</div><div style="color:#8892B0;font-size:0.75rem;margin-top:0.2rem;">' + escapeHtml(g.classification || '') + ' · ' + escapeHtml(g.topic_tag || '') + '</div>';
+      card.appendChild(info);
+      var link = document.createElement('a');
+      link.href = '/' + g.slug + '/';
+      link.className = 'btn';
+      link.style.cssText = 'font-size:0.75rem;padding:0.3rem 0.8rem;flex-shrink:0;';
+      link.textContent = 'Enter Room';
+      card.appendChild(link);
+      PINS_EL.appendChild(card);
+    });
+  }
+
+  function escapeHtml(str) {
+    var d = document.createElement('div');
+    d.appendChild(document.createTextNode(str));
+    return d.innerHTML;
+  }
+
+  try {
+    var ws = new WebSocket(BRIDGE_URL);
+    ws.onopen = function() {
+      ws.send(JSON.stringify({type: 'OMNI_VAULT_LOAD', app: 'talk', key: 'pinned_groups'}));
+    };
+    ws.onmessage = function(e) {
+      try {
+        var msg = JSON.parse(e.data);
+        if (msg.type === 'OMNI_VAULT_DATA' && msg.value && Array.isArray(msg.value)) {
+          renderPins(msg.value);
+          ws.close();
+        }
+      } catch(_) {}
+    };
+    ws.onerror = function() {
+      clearTimeout(offlineTimer);
+      STATUS_EL.style.display = 'none';
+      OFFLINE_EL.style.display = 'block';
+    };
+    ws.onclose = function() {
+      clearTimeout(offlineTimer);
+      if (PINS_EL.style.display !== 'block') {
+        STATUS_EL.style.display = 'none';
+        OFFLINE_EL.style.display = 'block';
+      }
+    };
+  } catch(e) {
+    clearTimeout(offlineTimer);
+    STATUS_EL.style.display = 'none';
+    OFFLINE_EL.style.display = 'block';
+  }
+})();
+</script>
 {% endblock %}

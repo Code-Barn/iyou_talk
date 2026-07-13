@@ -2,6 +2,8 @@ from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
 
+from apps.core.auth_pkce import PKCEOIDCAuthenticationCallbackView
+from apps.core.auth_pkce import PKCEOIDCAuthenticationRequestView
 from apps.core.views import (
     POISConnectView,
     POISDirectoryView,
@@ -9,10 +11,20 @@ from apps.core.views import (
     SupportGroupRoomView,
     TalkDashboardView,
     TogglePersonaMaskView,
+    custom_page_not_found,
+    custom_permission_denied,
+    custom_server_error,
 )
+
+
+handler403 = custom_permission_denied
+handler404 = custom_page_not_found
+handler500 = custom_server_error
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("oidc/authenticate/", PKCEOIDCAuthenticationRequestView.as_view(), name="oidc_authentication_init"),
+    path("oidc/callback/", PKCEOIDCAuthenticationCallbackView.as_view(), name="oidc_authentication_callback"),
     path("oidc/", include("mozilla_django_oidc.urls")),
     path("rooms/<slug:slug>/", SupportGroupRoomView.as_view(), name="room-detail"),
     path("pois/", POISDirectoryView.as_view(), name="pois-directory"),

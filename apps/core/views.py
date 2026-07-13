@@ -4,14 +4,27 @@ from django.conf import settings
 from django.contrib.auth import login as auth_login
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import HttpResponseRedirect
-from django.shortcuts import redirect
+from django.shortcuts import redirect, render
 from django.views.generic import DetailView, ListView, TemplateView, View
+
+
+def custom_permission_denied(request, exception):
+    return render(request, "403.html", status=403)
+
+
+def custom_page_not_found(request, exception):
+    return render(request, "404.html", status=404)
+
+
+def custom_server_error(request):
+    return render(request, "500.html", status=500)
 
 from apps.core.models import ProfessionalProvider, SupportGroup
 from apps.core.utils import (
     derive_xmpp_jid,
     generate_jitsi_room_url,
     generate_pois_jitsi_room_url,
+    verify_professional_credential,
 )
 
 
@@ -59,7 +72,13 @@ class POISDirectoryView(ListView):
     model = ProfessionalProvider
     template_name = "core/professionalprovider_list.html"
     context_object_name = "providers"
-    queryset = ProfessionalProvider.objects.filter(is_verified_professional=True)
+
+    def get_queryset(self):
+        verified = ProfessionalProvider.objects.filter(is_verified_professional=True)
+        return [
+            p for p in verified
+            if verify_professional_credential(p)[0]
+        ]
 
 
 class POISIntakeGateView(LoginRequiredMixin, DetailView):
@@ -68,8 +87,21 @@ class POISIntakeGateView(LoginRequiredMixin, DetailView):
     context_object_name = "provider"
     pk_url_kwarg = "pk"
 
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        is_valid, status_msg = verify_professional_credential(self.object)
+        ctx["credential_valid"] = is_valid
+        ctx["credential_status"] = status_msg
+        return ctx
+
     def post(self, request, *args, **kwargs):
         self.object = self.get_object()
+        is_valid, status_msg = verify_professional_credential(self.object)
+        if not is_valid:
+            context = self.get_context_data(**kwargs)
+            context["credential_valid"] = False
+            context["credential_status"] = status_msg
+            return render(request, self.template_name, context, status=403)
         request.session["pois_gate_passed"] = self.object.pk
         return redirect("pois-connect", pk=self.object.pk)
 

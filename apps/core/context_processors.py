@@ -8,7 +8,8 @@ def geographic_context(request):
         "geographic_scope": getattr(request, "geographic_scope", None),
         "debug": settings.DEBUG,
     }
-    if request.user.is_authenticated:
+    user = getattr(request, "user", None)
+    if user is not None and user.is_authenticated:
         ctx["use_support_persona"] = request.session.get("use_support_persona", False)
         ctx["display_identity"] = get_display_identity(request)
     else:
