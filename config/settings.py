@@ -7,7 +7,6 @@ env = environ.Env(
     ALLOWED_HOSTS=(list, []),
     DATABASE_URL=(str, "sqlite:///db.sqlite3"),
     OIDC_RP_CLIENT_ID=(str, ""),
-    OIDC_RP_CLIENT_SECRET=(str, ""),
     OIDC_OP_AUTHORIZATION_ENDPOINT=(str, ""),
     OIDC_OP_TOKEN_ENDPOINT=(str, ""),
     OIDC_OP_USER_ENDPOINT=(str, ""),
@@ -76,11 +75,10 @@ DATABASES = {
 AUTH_USER_MODEL = "core.User"
 
 AUTHENTICATION_BACKENDS = [
-    "apps.core.auth_backends.IYouOIDCBackend",
+    "apps.core.auth_backends.PKCEAuthenticationBackend",
 ]
 
 OIDC_RP_CLIENT_ID = env("OIDC_RP_CLIENT_ID")
-OIDC_RP_CLIENT_SECRET = env("OIDC_RP_CLIENT_SECRET")
 OIDC_OP_AUTHORIZATION_ENDPOINT = env("OIDC_OP_AUTHORIZATION_ENDPOINT")
 OIDC_OP_TOKEN_ENDPOINT = env("OIDC_OP_TOKEN_ENDPOINT")
 OIDC_OP_USER_ENDPOINT = env("OIDC_OP_USER_ENDPOINT")
@@ -88,9 +86,17 @@ OIDC_RP_SIGN_ALGO = env("OIDC_RP_SIGN_ALGO")
 OIDC_OP_JWKS_ENDPOINT = env("OIDC_OP_JWKS_ENDPOINT")
 OIDC_RP_CALLBACK_URL = env("OIDC_RP_CALLBACK_URL", default="http://127.0.0.1:8008/oidc/callback/")
 OIDC_RP_SCOPES = "openid profile email"
+OIDC_AUTHENTICATION_CALLBACK_URL = "oidc_authentication_callback"
+OIDC_USE_PKCE = True
 OIDC_STORE_ACCESS_TOKEN = True
 OIDC_STORE_ID_TOKEN = True
 OIDC_CREATE_USER = True
+ADMIN_DID = env.str("ADMIN_DID", default="")
+
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+USE_X_FORWARDED_HOST = True
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
 
 LOGIN_URL = "oidc_authentication_init"
 LOGIN_REDIRECT_URL = "/"
