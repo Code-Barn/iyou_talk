@@ -10,20 +10,25 @@ RUN uv sync --frozen --no-dev --no-editable
 COPY . .
 RUN uv sync --frozen --no-dev --no-editable
 
+ENV DJANGO_SETTINGS_MODULE=config.settings
+RUN OIDC_RP_CLIENT_ID=builder OIDC_RP_CLIENT_SECRET=builder OIDC_RP_CALLBACK_URL=builder \
+    uv run python manage.py collectstatic --noinput
+
 
 FROM python:3.13-slim
 
-RUN groupadd -r django && useradd -r -g django django
+RUN groupadd --system --gid 1001 appgroup && \
+    adduser --system --uid 1001 --gid 1001 --no-create-home appuser
 
 WORKDIR /app
 
-COPY --from=builder /app /app
+COPY --from=builder --chown=appuser:appgroup /app /app
 
 ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
-RUN mkdir -p /app/staticfiles /app/media && chown -R django:django /app
+USER appuser
 
 EXPOSE 8008
 
