@@ -4,14 +4,14 @@ import logging
 
 import requests
 from django.conf import settings
-from django.contrib.auth.backends import BaseBackend
+from django.contrib.auth.backends import ModelBackend
 from django.urls import reverse
 from mozilla_django_oidc.utils import absolutify
 
 logger = logging.getLogger(__name__)
 
 
-class PKCEAuthenticationBackend(BaseBackend):
+class PKCEAuthenticationBackend(ModelBackend):
     """PKCE-only public client backend — no OIDC_RP_CLIENT_SECRET required.
 
     Inherits from auth.Backend to avoid OIDCAuthenticationBackend's
