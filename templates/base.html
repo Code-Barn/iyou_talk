@@ -5,15 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}iyou_talk{% endblock %}</title>
   <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          screens: { xs: '360px' },
+    // Prevent script execution crashes if runtime tailwind variables are unresolved
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        theme: {
+          extend: {
+            screens: { xs: '360px' },
+          },
         },
-      },
-    };
+      };
+    }
   </script>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- REPLACE WITH STATIC TAILWIND CSS - Rule 7 compliance -->
+  <!-- <script src="https://cdn.tailwindcss.com"></script> -->
+  <link rel="stylesheet" href="{% static 'css/output.css' %}">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -99,6 +104,7 @@
 <body>
   {% include "includes/_ecosystem_bar.html" %}
   {% include "includes/_standard_header.html" %}
+  {% include "includes/_tailwind_safe_init.html" %}
   <nav class="nav">
     <span class="nav-brand">iyou_talk</span>
     {% if geographic_scope %}
